@@ -1,5 +1,5 @@
 /* PK Racha personal site.
-   Layout follows the Jellykit design language: sidebar on desktop, sticky top bar and
+   Layout: sidebar on desktop, sticky top bar and
    bottom tabs on mobile, heavy headline with a highlighter word, cream feature card,
    bordered list cards, pill badges, and a tile grid with colored icon squares.
    Typeface: PKRacha (SIL Open Font License; see fonts/LICENSE). */
@@ -211,7 +211,7 @@ img { display: block; max-width: 100%; }
 .lede { font-size: 18px; color: var(--ink); max-width: 34em; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 
-/* Cream feature card, like "Drop anything" */
+/* Feature card with the portrait */
 .feature-card {
   order: 2; /* photo sits after the copy in the grid, but first in the DOM for phone float */
   align-self: center; /* vertically centered against the left text column on desktop */
@@ -238,7 +238,7 @@ img { display: block; max-width: 100%; }
 .block-sub { margin: -6px 0 14px; color: var(--muted); font-size: 14px; }
 .block-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
 
-/* Bordered list card, like the sponsor list */
+/* Bordered list card */
 .list-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .row {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start;
@@ -254,7 +254,7 @@ img { display: block; max-width: 100%; }
 .row p { margin-top: 6px; color: var(--muted); font-size: 14px; }
 .row time { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-/* Tile grid, like "Quick actions" */
+/* Tile grid */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -301,7 +301,7 @@ img { display: block; max-width: 100%; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--ink); text-decoration: underline; }
 
-/* ---------- Mobile chrome: sticky top bar + bottom tabs (Jellykit phone pattern) ---------- */
+/* ---------- Mobile chrome: sticky top bar + bottom tabs ---------- */
 .m-top, .tabbar { display: none; }
 .m-actions { display: flex; gap: 8px; align-items: center; }
 .icon-btn {
