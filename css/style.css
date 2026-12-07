@@ -333,6 +333,7 @@ img { display: block; max-width: 100%; }
   .sidebar { display: none; }
   .content { padding: 0 18px 110px; min-width: 0; width: 100%; }
   .split, .tiles, .tiles.two, .tiles.three { grid-template-columns: 1fr; }
+  .tiles.three > .tile:last-child:nth-child(odd) { grid-column: auto; }
   .hero { padding-top: 22px; gap: 26px; grid-template-columns: minmax(0, 1fr); }
   .hero h1 { font-size: clamp(38px, 11vw, 56px); }
   .lede { font-size: 16px; }
