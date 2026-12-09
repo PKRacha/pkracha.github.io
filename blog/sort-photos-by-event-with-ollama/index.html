@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorting Messy Photo Folders into Events with Python and Local Vision AI (Ollama) | Prashanth Kumar Rachamalla</title>
+  <meta name="description" content="Combine deterministic EXIF metadata clustering with a small local Ollama vision model to sort messy photo folders into clean YYYY-MM event directories on your own machine.">
+  <meta name="author" content="Prashanth Kumar Rachamalla">
+  <link rel="canonical" href="https://pkracha.github.io/blog/sort-photos-by-event-with-ollama/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" id="theme-color" content="#f6f5f1">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sorting Messy Photo Folders into Events with Python and Local Vision AI (Ollama)">
+  <meta property="og:description" content="Combine deterministic EXIF metadata clustering with a small local Ollama vision model to sort messy photo folders into clean YYYY-MM event directories on your own machine.">
+  <meta property="og:url" content="https://pkracha.github.io/blog/sort-photos-by-event-with-ollama/">
+  <meta property="og:image" content="https://pkracha.github.io/images/profile.jpg">
+  <meta property="og:image:alt" content="Portrait of Prashanth Kumar Rachamalla">
+  <meta name="twitter:card" content="summary">
+
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('pk-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Mobile top bar -->
+  <header class="m-top">
+    <a class="brand" href="/" aria-label="PK Racha, home">
+      <span class="logo-sq" aria-hidden="true">PK</span>
+      <span>PKRacha</span>
+    </a>
+    <div class="m-actions">
+      <a class="icon-btn" href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank" aria-label="LinkedIn">in</a>
+      <a class="icon-btn" href="https://github.com/PKRacha" rel="me noopener" target="_blank" aria-label="GitHub">GH</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Theme: switch to dark mode"><span class="t-icon" aria-hidden="true">◐</span></button>
+    </div>
+  </header>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tabbar" aria-label="Mobile sections">
+    <a href="/" class="tb-item"><span aria-hidden="true">⌂</span>Home</a>
+    <a href="/#experience" class="tb-item"><span aria-hidden="true">▤</span>Experience</a>
+    <a href="/#impact" class="tb-item"><span aria-hidden="true">✦</span>Impact</a>
+    <a href="/#projects" class="tb-item"><span aria-hidden="true">◧</span>Projects</a>
+    <a href="/blog/" class="tb-item active" aria-current="page"><span aria-hidden="true">✎</span>Blog</a>
+    <a href="/#contact" class="tb-item"><span aria-hidden="true">✉</span>Contact</a>
+  </nav>
+
+  <div class="app">
+    <!-- Sidebar navigation (desktop) -->
+    <aside class="sidebar" aria-label="Sections">
+      <a class="brand" href="/" aria-label="PK Racha, home">
+        <span class="logo-sq" aria-hidden="true">PK</span>
+        <span>PKRacha</span>
+      </a>
+
+      <p class="side-label">Profile</p>
+      <nav class="side-nav" aria-label="Primary">
+        <a href="/"><span class="ic c-pink" aria-hidden="true">PK</span>Home</a>
+        <a href="/#experience"><span class="ic c-mint" aria-hidden="true">EX</span>Experience</a>
+        <a href="/#impact"><span class="ic c-sky" aria-hidden="true">IM</span>Impact</a>
+        <a href="/#projects"><span class="ic c-lav" aria-hidden="true">PR</span>Projects</a>
+        <a href="/blog/" class="active" aria-current="page"><span class="ic c-sky" aria-hidden="true">BL</span>Blog</a>
+        <a href="/#contact"><span class="ic c-peach" aria-hidden="true">CT</span>Contact</a>
+      </nav>
+
+      <div class="side-cta">
+        <p>Find me on LinkedIn and GitHub.</p>
+        <a class="btn-yellow" href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">Message on LinkedIn</a>
+      </div>
+      <div class="side-foot">
+        <a href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">LinkedIn</a>
+        <a href="https://github.com/PKRacha" rel="me noopener" target="_blank">GitHub</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: switch to dark mode"><span class="t-icon" aria-hidden="true">◐</span><span>Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main id="main" tabindex="-1">
+        <article>
+          <header class="page-top">
+            <a class="back-link" href="/blog/">← Back to blog</a>
+            <h1>Sorting Messy Photo Folders into Events with Python and Local Vision AI (Ollama)</h1>
+            <div class="post-meta">
+              <time datetime="2026-12-08">2026-12-08</time>
+              <span>Code: <a href="https://github.com/PKRacha/photo-event-sorter" target="_blank" rel="noopener">github.com/PKRacha/photo-event-sorter</a></span>
+            </div>
+          </header>
+
+          <div class="post-body">
+            <p>Most photo libraries end up scattered across phone exports, SD cards, old laptops, and <code>DCIM</code> folders named <code>100APPLE</code> or <code>New Folder (3)</code>. Sorting them by date alone (<code>2025/07/</code>) is easy, but it still leaves you opening dozens of folders to remember which weekend was the Yosemite hike and which one was a friend's birthday dinner.</p>
+            <p>Uploading thousands of personal photos to a cloud vision API just to name folders is expensive and a poor privacy trade-off. A better approach is to combine <strong>deterministic EXIF metadata clustering</strong> with a <strong>small local vision model running in Ollama</strong> — keeping every photo on your machine while turning raw folders into clean <code>YYYY-MM_&lt;event_name&gt;</code> directories.</p>
+
+            <hr>
+
+            <h2>Why Metadata + Local Vision AI Works Better Than Either Alone</h2>
+            <p>Neither approach solves the problem well on its own:</p>
+            <ul>
+              <li><strong>Metadata alone</strong> (<code>DateTimeOriginal</code> + GPS) is fast and reliable for grouping photos that belong to the same event, and it gives you exact dates. What it cannot tell you is <em>what happened</em> — whether a cluster of 40 photos from Saturday evening is a concert, a family dinner, or a sunset walk.</li>
+              <li><strong>Vision AI alone</strong> can describe what is in a photo, but running a vision model on every single image in a 5,000-photo archive is slow, inconsistent across individual frames, and still doesn't know how to group photos into coherent multi-hour events.</li>
+            </ul>
+            <p>Combining them plays to each side's strengths:</p>
+            <ol>
+              <li><strong>EXIF timestamps and GPS coordinates</strong> do the heavy lifting of clustering photos into events.</li>
+              <li><strong>A local vision model</strong> only looks at a small handful of representative photos per cluster (by default, up to 4 evenly spaced images, resized in memory) plus a short metadata summary, and returns a 2–4 word event name.</li>
+            </ol>
+            <p>If you have 800 photos spanning 12 events, the vision model only runs 12 times instead of 800.</p>
+
+            <figure class="post-figure">
+              <svg viewBox="0 0 820 300" role="img" aria-label="Before and after diagram showing raw timestamped and GPS-tagged photos grouped by time and distance gaps into clean event folders so 800 photos across 12 events need only 12 vision calls" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrow-cluster" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted)"/>
+                  </marker>
+                </defs>
+
+                <!-- Left panel: Raw files -->
+                <rect x="12" y="14" width="276" height="272" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <text x="28" y="39" font-size="12" font-weight="700" fill="var(--ink)">BEFORE · Raw Photo Dump</text>
+                <text x="28" y="55" font-size="11" fill="var(--muted)">800 files with EXIF timestamps + GPS</text>
+
+                <!-- Cluster A files -->
+                <rect x="26" y="68" width="248" height="26" rx="6" fill="var(--sky)" opacity="0.55"/>
+                <text x="36" y="85" font-size="10.5" fill="var(--ink)">IMG_4012.JPG · Jul 12 09:14 · 37.86°N</text>
+                <rect x="26" y="98" width="248" height="26" rx="6" fill="var(--sky)" opacity="0.55"/>
+                <text x="36" y="115" font-size="10.5" fill="var(--ink)">IMG_4013.JPG · Jul 12 10:02 · 37.87°N</text>
+                <text x="36" y="139" font-size="10.5" fill="var(--muted)">… +62 more photos in cluster 1</text>
+
+                <!-- Gap divider -->
+                <line x1="26" y1="158" x2="274" y2="158" stroke="var(--edge)" stroke-width="1" stroke-dasharray="4 3"/>
+                <rect x="70" y="147" width="160" height="22" rx="11" fill="var(--cream)" stroke="var(--cream-line)" stroke-width="1"/>
+                <text x="150" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">Gap &gt; 12h or &gt; 25 km</text>
+
+                <!-- Cluster B files -->
+                <rect x="26" y="178" width="248" height="26" rx="6" fill="var(--peach)" opacity="0.6"/>
+                <text x="36" y="195" font-size="10.5" fill="var(--ink)">IMG_4076.JPG · Jul 14 19:20 · 37.77°N</text>
+                <rect x="26" y="208" width="248" height="26" rx="6" fill="var(--peach)" opacity="0.6"/>
+                <text x="36" y="225" font-size="10.5" fill="var(--ink)">IMG_4077.JPG · Jul 14 20:05 · 37.77°N</text>
+                <text x="36" y="249" font-size="10.5" fill="var(--muted)">… +48 more photos in cluster 2</text>
+                <text x="36" y="272" font-size="10.5" fill="var(--muted)">… 10 more clusters</text>
+
+                <!-- Middle: Clustering & sampling -->
+                <line x1="292" y1="104" x2="334" y2="128" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-cluster)"/>
+                <line x1="292" y1="206" x2="334" y2="180" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-cluster)"/>
+
+                <rect x="340" y="76" width="166" height="148" rx="12" fill="var(--cream)" stroke="var(--cream-line)" stroke-width="1.5"/>
+                <text x="423" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Cluster + Sample</text>
+                <text x="423" y="124" text-anchor="middle" font-size="10.5" fill="var(--muted)">1. Group by EXIF</text>
+                <text x="423" y="140" text-anchor="middle" font-size="10.5" fill="var(--muted)">   time &amp; GPS gaps</text>
+                <text x="423" y="162" text-anchor="middle" font-size="10.5" fill="var(--muted)">2. Pick ≤4 photos</text>
+                <text x="423" y="178" text-anchor="middle" font-size="10.5" fill="var(--muted)">   per cluster</text>
+                <rect x="356" y="192" width="134" height="22" rx="11" fill="var(--highlight)"/>
+                <text x="423" y="207" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--mark-ink)">12 AI calls, not 800</text>
+
+                <line x1="510" y1="128" x2="548" y2="104" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-cluster)"/>
+                <line x1="510" y1="180" x2="548" y2="206" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-cluster)"/>
+
+                <!-- Right panel: Clean event folders -->
+                <rect x="554" y="14" width="254" height="272" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <text x="570" y="39" font-size="12" font-weight="700" fill="var(--ink)">AFTER · Event Folders</text>
+                <text x="570" y="55" font-size="11" fill="var(--muted)">Named by local Ollama vision</text>
+
+                <!-- Folder 1 -->
+                <rect x="568" y="72" width="226" height="68" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="578" y="84" width="26" height="20" rx="4" fill="var(--sky)"/>
+                <text x="612" y="98" font-size="11" font-weight="700" fill="var(--ink)">2025-07_yosemite_hike/</text>
+                <text x="578" y="124" font-size="10.5" fill="var(--muted)">64 photos · 4 sampled · 1 AI call</text>
+
+                <!-- Folder 2 -->
+                <rect x="568" y="156" width="226" height="68" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="578" y="168" width="26" height="20" rx="4" fill="var(--peach)"/>
+                <text x="612" y="182" font-size="11" font-weight="700" fill="var(--ink)">2025-07_sf_birthday_dinner/</text>
+                <text x="578" y="208" font-size="10.5" fill="var(--muted)">50 photos · 4 sampled · 1 AI call</text>
+
+                <!-- More folders -->
+                <rect x="568" y="240" width="226" height="32" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 3"/>
+                <text x="681" y="260" text-anchor="middle" font-size="10.5" fill="var(--muted)">+ 10 more YYYY-MM_&lt;event&gt;/ folders</text>
+              </svg>
+              <figcaption>EXIF timestamps and GPS coordinates partition a raw photo dump into event clusters first, so the local vision model only names each cluster from up to 4 sampled frames.</figcaption>
+            </figure>
+
+            <hr>
+
+            <h2>Architecture Overview</h2>
+            <p>The script in <code>sort_photos.py</code> uses Python's standard library plus <code>Pillow</code> as its only required dependency. The pipeline has six stages:</p>
+
+            <figure class="post-figure">
+              <svg viewBox="0 0 820 268" role="img" aria-label="Six-stage local pipeline: Messy Folders to EXIF and GPS Extractor, Time and GPS Clustering, Sample up to 4 Photos, Local Ollama Vision on localhost:11434, and YYYY-MM event folders plus sort_manifest.json" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrow-pipe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted)"/>
+                  </marker>
+                </defs>
+
+                <!-- Local badge -->
+                <rect x="582" y="10" width="226" height="26" rx="13" fill="var(--mint)" stroke="var(--line)" stroke-width="1"/>
+                <text x="695" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">100% Local · No Cloud Uploads</text>
+
+                <!-- Row 1: Stages 1 -> 2 -> 3 -->
+                <rect x="12" y="50" width="242" height="80" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="24" y="62" width="24" height="24" rx="6" fill="var(--pink)"/>
+                <text x="36" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1</text>
+                <text x="56" y="78" font-size="12" font-weight="700" fill="var(--ink)">Messy Folders</text>
+                <text x="24" y="103" font-size="10.5" fill="var(--muted)">100APPLE, SD_Card, Laptop</text>
+                <text x="24" y="119" font-size="10.5" fill="var(--muted)">Recursive scan (.jpg, .heic, ...)</text>
+
+                <line x1="254" y1="90" x2="285" y2="90" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-pipe)"/>
+
+                <rect x="289" y="50" width="242" height="80" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="301" y="62" width="24" height="24" rx="6" fill="var(--sky)"/>
+                <text x="313" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">2</text>
+                <text x="333" y="78" font-size="12" font-weight="700" fill="var(--ink)">EXIF &amp; GPS Extractor</text>
+                <text x="301" y="103" font-size="10.5" fill="var(--muted)">DateTimeOriginal, GPS lat/lon</text>
+                <text x="301" y="119" font-size="10.5" fill="var(--muted)">Pillow / pillow-heif / exiftool</text>
+
+                <line x1="531" y1="90" x2="562" y2="90" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-pipe)"/>
+
+                <rect x="566" y="50" width="242" height="80" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="578" y="62" width="24" height="24" rx="6" fill="var(--lav)"/>
+                <text x="590" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3</text>
+                <text x="610" y="78" font-size="12" font-weight="700" fill="var(--ink)">Time + GPS Clustering</text>
+                <text x="578" y="103" font-size="10.5" fill="var(--muted)">--gap-hours 12 · --gap-km 25</text>
+                <text x="578" y="119" font-size="10.5" fill="var(--muted)">Groups photos into EventClusters</text>
+
+                <!-- Connector from Stage 3 down to Stage 4 -->
+                <path d="M 687 130 L 687 149 L 133 149 L 133 166" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-pipe)"/>
+
+                <!-- Row 2: Stages 4 -> 5 -> 6 -->
+                <rect x="12" y="170" width="242" height="82" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="24" y="182" width="24" height="24" rx="6" fill="var(--peach)"/>
+                <text x="36" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">4</text>
+                <text x="56" y="198" font-size="12" font-weight="700" fill="var(--ink)">Sample ≤4 Photos</text>
+                <text x="24" y="223" font-size="10.5" fill="var(--muted)">Evenly spaced per cluster</text>
+                <text x="24" y="239" font-size="10.5" fill="var(--muted)">Resized to 768px in memory</text>
+
+                <line x1="254" y1="211" x2="285" y2="211" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-pipe)"/>
+
+                <rect x="289" y="170" width="242" height="82" rx="12" fill="var(--cream)" stroke="var(--cream-line)" stroke-width="1.5"/>
+                <rect x="301" y="182" width="24" height="24" rx="6" fill="var(--highlight)"/>
+                <text x="313" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mark-ink)">5</text>
+                <text x="333" y="198" font-size="12" font-weight="700" fill="var(--ink)">Local Ollama Vision</text>
+                <text x="301" y="223" font-size="10.5" fill="var(--muted)">localhost:11434/api/chat</text>
+                <text x="301" y="239" font-size="10.5" fill="var(--muted)">2–4 word slug (or --no-ai)</text>
+
+                <line x1="531" y1="211" x2="562" y2="211" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow-pipe)"/>
+
+                <rect x="566" y="170" width="242" height="82" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+                <rect x="578" y="182" width="24" height="24" rx="6" fill="var(--mint)"/>
+                <text x="590" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">6</text>
+                <text x="610" y="198" font-size="12" font-weight="700" fill="var(--ink)">Event Folders + Log</text>
+                <text x="578" y="223" font-size="10.5" fill="var(--muted)">YYYY-MM_&lt;event_name&gt;/</text>
+                <text x="578" y="239" font-size="10.5" fill="var(--muted)">+ sort_manifest.json</text>
+              </svg>
+              <figcaption>End-to-end local pipeline in <code>sort_photos.py</code>: every stage runs on your machine, with Ollama served locally at <code>localhost:11434</code>.</figcaption>
+            </figure>
+            <hr>
+
+            <h2>Choosing a Local Ollama Vision Model</h2>
+            <p>Different machines have different RAM and GPU budgets. The script ships with a curated list of small-to-medium Ollama vision models (run <code>--list-models</code> to print them) and accepts any custom model via <code>--model &lt;name&gt;</code>:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Approximate Size</th>
+                    <th>When to Use It</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>qwen2.5vl:3b</code> <em>(default)</em></td>
+                    <td>Small (~3B)</td>
+                    <td>Good default balance of speed and scene-naming quality on a typical laptop.</td>
+                  </tr>
+                  <tr>
+                    <td><code>qwen2.5vl:7b</code></td>
+                    <td>Medium (~7B)</td>
+                    <td>Stronger recognition of landmarks, activities, and subtle context when you have more RAM/VRAM.</td>
+                  </tr>
+                  <tr>
+                    <td><code>llama3.2-vision:11b</code></td>
+                    <td>Large (~11B)</td>
+                    <td>Capable general vision model for machines with ample memory.</td>
+                  </tr>
+                  <tr>
+                    <td><code>llava:7b</code></td>
+                    <td>Medium (~7B)</td>
+                    <td>Widely available baseline vision model in Ollama.</td>
+                  </tr>
+                  <tr>
+                    <td><code>moondream</code></td>
+                    <td>Tiny (~1.8B)</td>
+                    <td>Very lightweight; useful on low-RAM or CPU-only setups where speed matters most.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Pull any model locally before running:</p>
+            <pre><code>ollama pull qwen2.5vl:3b</code></pre>
+            <p>If Ollama isn't running or you just want deterministic date/location-based folders, pass <code>--no-ai</code>.</p>
+
+            <hr>
+
+            <h2>Walkthrough of Key Code Pieces</h2>
+
+            <h3>1. EXIF Date and GPS Extraction</h3>
+            <p><code>extract_metadata()</code> reads EXIF directly with Pillow's <code>getexif()</code> and <code>get_ifd()</code> (checking <code>DateTimeOriginal</code>, <code>DateTimeDigitized</code>, and <code>DateTime</code>), and converts EXIF GPS degrees/minutes/seconds into signed decimal degrees:</p>
+            <pre><code>exif_ifd = exif.get_ifd(TAG_EXIF_OFFSET) if hasattr(exif, "get_ifd") else {}
+raw_dt = (
+    exif_ifd.get(TAG_DATETIME_ORIGINAL)
+    or exif_ifd.get(TAG_DATETIME_DIGITIZED)
+    or exif.get(TAG_DATETIME_ORIGINAL)
+    or exif.get(TAG_DATETIME)
+)</code></pre>
+            <p>If <code>pillow-heif</code> is installed, the script registers it automatically so <code>.heic</code>/<code>.heif</code> files open through Pillow. If <code>exiftool</code> is installed on your <code>PATH</code>, you can also pass <code>--use-exiftool</code> to use it for metadata extraction.</p>
+            <p>Photos without EXIF dates are kept in an <code>unknown-date</code> cluster by default rather than silently guessing from file modification times (which are often overwritten when copying files between drives). If you <em>do</em> want to fall back to <code>mtime</code>, pass <code>--fallback-mtime</code>.</p>
+
+            <h3>2. Time + Location Clustering</h3>
+            <p><code>cluster_photos()</code> sorts dated photos chronologically and starts a new <code>EventCluster</code> whenever either:</p>
+            <ul>
+              <li>The gap since the previous photo exceeds <code>--gap-hours</code> (default <code>12.0</code> hours), or</li>
+              <li>Both the current photo and the last GPS-tagged photo in the cluster have coordinates, and the great-circle distance (<code>haversine_km</code>) exceeds <code>--gap-km</code> (default <code>25.0</code> km).</li>
+            </ul>
+            <p>This handles both multi-day gaps and same-day travel (for example, a morning hike in one park followed by dinner in another city a few hours later).</p>
+
+            <h3>3. Representative Sampling and Local Ollama Naming</h3>
+            <p>Instead of sending every photo in a cluster at full resolution, <code>select_representative_photos()</code> picks up to <code>--max-samples</code> (default <code>4</code>) evenly spaced photos across the cluster. Each sample is resized in memory to a maximum edge of <code>768px</code> and JPEG-encoded to base64 before calling Ollama's local <code>/api/chat</code> endpoint:</p>
+            <pre><code>payload = {
+    "model": model,
+    "stream": False,
+    "messages": [
+        {
+            "role": "user",
+            "content": prompt,
+            "images": encoded_images,
+        }
+    ],
+}</code></pre>
+            <p>The prompt includes the photo count, date range, and GPS centroid (or an opt-in place name if <code>--geocode</code> is enabled), and instructs the model to reply with only a 2–4 word lowercase event name.</p>
+
+            <h3>4. Slug Sanitization and Safe File Operations</h3>
+            <p>Models occasionally return punctuation, quotes, extra lines, or echo the year/month back. <code>sanitize_slug()</code> strips those out, lowercases the text, replaces non-alphanumeric runs with underscores, and truncates to a safe length before building <code>YYYY-MM_&lt;event_name&gt;</code>.</p>
+            <p>When writing files:</p>
+            <ul>
+              <li><strong><code>--mode copy</code> is the default</strong> so your original folders remain untouched. (<code>--mode move</code> is available once you trust the output.)</li>
+              <li><strong><code>--dry-run</code></strong> prints every planned event folder and photo count without creating directories or touching files.</li>
+              <li><strong>Collision handling</strong> (<code>resolve_collision()</code>) appends <code>_1</code>, <code>_2</code>, etc. if two photos share a filename (for instance, <code>IMG_0001.jpg</code> from two different SD cards), so nothing is ever overwritten silently.</li>
+              <li><strong>Manifest logging</strong> writes <code>sort_manifest.json</code> in the output directory with every source path, destination path, cluster ID, extracted metadata summary, and model used.</li>
+            </ul>
+
+            <hr>
+
+            <h2>Privacy and Safety by Default</h2>
+            <ul>
+              <li><strong>Zero automatic network calls:</strong> EXIF parsing, clustering, and Ollama inference all run locally on your machine.</li>
+              <li><strong>Opt-in geocoding:</strong> Reverse geocoding via OpenStreetMap Nominatim is disabled by default and only runs if you explicitly pass <code>--geocode</code>.</li>
+              <li><strong>Reversible workflow:</strong> Start with <code>--dry-run</code>, inspect the planned folder names, then run with <code>--mode copy</code> and keep <code>sort_manifest.json</code> as an audit trail.</li>
+            </ul>
+
+            <hr>
+
+            <h2>Trade-offs and Limitations</h2>
+            <ul>
+              <li><strong>Photos without EXIF dates:</strong> Screenshots, messaging-app downloads, and stripped exports often lack <code>DateTimeOriginal</code>. By default they land in <code>unknown-date_*</code>; <code>--fallback-mtime</code> helps only if file timestamps are still accurate.</li>
+              <li><strong>Multi-day trips:</strong> A fixed <code>--gap-hours 12</code> threshold may split a 4-day vacation into separate daily clusters if you sleep longer than 12 hours between photos. Raising <code>--gap-hours</code> (e.g., <code>36</code> or <code>48</code>) merges multi-day trips at the cost of occasionally merging adjacent weekend events.</li>
+              <li><strong>Small vision model hallucinations:</strong> 2B–3B vision models are great for broad scenes (<code>beach_sunset</code>, <code>birthday_dinner</code>, <code>mountain_hike</code>), but they can misidentify specific landmarks or indoor events. Always preview with <code>--dry-run</code> before moving files.</li>
+              <li><strong>HEIC/HEIF support:</strong> Standard Pillow does not decode Apple HEIC files out of the box. Install <code>pillow-heif</code> (<code>pip install pillow-heif</code>) or pass <code>--use-exiftool</code> if your archive is mostly iPhone HEIC photos.</li>
+            </ul>
+
+            <hr>
+
+            <h2>Desktop UI (<code>tkinter</code> + <code>ttk</code>)</h2>
+            <p>If you prefer a desktop interface over CLI flags, <code>ui.py</code> wraps the same <code>sort_photos.py</code> pipeline using Python's built-in <code>tkinter</code> and <code>ttk</code> widgets (zero extra dependencies):</p>
+            <pre><code>python3 ui.py</code></pre>
+            <p>From the window you can:</p>
+            <ul>
+              <li>Add or remove multiple input folders and pick an output folder.</li>
+              <li>Choose a preset Ollama vision model (<code>qwen2.5vl:3b</code>, <code>qwen2.5vl:7b</code>, <code>llama3.2-vision:11b</code>, <code>llava:7b</code>, <code>moondream</code>), type any custom Ollama model name, configure the Ollama URL, or toggle <strong>Skip AI (<code>--no-ai</code>)</strong>.</li>
+              <li>Adjust <strong>Gap Hours</strong>, <strong>Gap km</strong>, <strong>Copy</strong> vs <strong>Move</strong>, and <strong>Dry Run</strong> (checked by default for safety).</li>
+              <li>Run the sort on a background thread with live progress logs and an event cluster summary table (<code>YYYY-MM_&lt;event_name&gt;</code>, photo count, and date range).</li>
+            </ul>
+
+            <hr>
+
+            <h2>How to Run It</h2>
+            <p>Install Pillow (and optionally <code>pillow-heif</code> for HEIC files):</p>
+            <pre><code>pip install -r requirements.txt</code></pre>
+            <p>List the recommended local vision models:</p>
+            <pre><code>python3 sort_photos.py --list-models</code></pre>
+            <p>Preview how your folders will be grouped without modifying any files:</p>
+            <pre><code>python3 sort_photos.py \
+  --input ~/Pictures/PhoneExport ~/Pictures/SDCard \
+  --output ~/Pictures/SortedEvents \
+  --model qwen2.5vl:3b \
+  --dry-run</code></pre>
+            <p>Run for real in safe copy mode:</p>
+            <pre><code>python3 sort_photos.py \
+  --input ~/Pictures/PhoneExport ~/Pictures/SDCard \
+  --output ~/Pictures/SortedEvents \
+  --model qwen2.5vl:3b \
+  --mode copy</code></pre>
+            <p>Or run completely without Ollama using deterministic date/location names:</p>
+            <pre><code>python3 sort_photos.py \
+  --input ~/Pictures/PhoneExport \
+  --output ~/Pictures/SortedEvents \
+  --no-ai \
+  --mode copy</code></pre>
+            <p>Run the unit test suite:</p>
+            <pre><code>python3 -m unittest -v</code></pre>
+          </div>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <span>© 2026 Prashanth Kumar Rachamalla</span>
+        <span><a href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/PKRacha" rel="me noopener" target="_blank">GitHub</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /* Light/dark toggle. Starts from the device setting until the visitor picks one. */
+    (function () {
+      var root = document.documentElement;
+      var toggles = document.querySelectorAll('[data-theme-toggle]');
+      var themeColor = document.getElementById('theme-color');
+      var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+      function current() {
+        return root.getAttribute('data-theme') || (systemDark.matches ? 'dark' : 'light');
+      }
+      function label() {
+        var now = current();
+        var next = now === 'dark' ? 'light' : 'dark';
+        toggles.forEach(function (btn) {
+          btn.setAttribute('aria-label', 'Theme: switch to ' + next + ' mode');
+          btn.setAttribute('title', 'Currently ' + now + ' mode');
+        });
+        if (themeColor) themeColor.setAttribute('content', now === 'dark' ? '#131215' : '#f6f5f1');
+      }
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('pk-theme', next); } catch (e) {}
+          label();
+        });
+      });
+      if (systemDark.addEventListener) systemDark.addEventListener('change', label);
+      label();
+    })();
+  </script>
+</body>
+</html>

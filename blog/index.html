@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog | Prashanth Kumar Rachamalla</title>
+  <meta name="description" content="Writing by Prashanth Kumar Rachamalla (PK) on data engineering, local AI tools, and software systems.">
+  <meta name="author" content="Prashanth Kumar Rachamalla">
+  <link rel="canonical" href="https://pkracha.github.io/blog/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" id="theme-color" content="#f6f5f1">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blog | Prashanth Kumar Rachamalla">
+  <meta property="og:description" content="Writing by Prashanth Kumar Rachamalla (PK) on data engineering, local AI tools, and software systems.">
+  <meta property="og:url" content="https://pkracha.github.io/blog/">
+  <meta property="og:image" content="https://pkracha.github.io/images/profile.jpg">
+  <meta property="og:image:alt" content="Portrait of Prashanth Kumar Rachamalla">
+  <meta name="twitter:card" content="summary">
+
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('pk-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Mobile top bar -->
+  <header class="m-top">
+    <a class="brand" href="/" aria-label="PK Racha, home">
+      <span class="logo-sq" aria-hidden="true">PK</span>
+      <span>PKRacha</span>
+    </a>
+    <div class="m-actions">
+      <a class="icon-btn" href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank" aria-label="LinkedIn">in</a>
+      <a class="icon-btn" href="https://github.com/PKRacha" rel="me noopener" target="_blank" aria-label="GitHub">GH</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Theme: switch to dark mode"><span class="t-icon" aria-hidden="true">◐</span></button>
+    </div>
+  </header>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tabbar" aria-label="Mobile sections">
+    <a href="/" class="tb-item"><span aria-hidden="true">⌂</span>Home</a>
+    <a href="/#experience" class="tb-item"><span aria-hidden="true">▤</span>Experience</a>
+    <a href="/#impact" class="tb-item"><span aria-hidden="true">✦</span>Impact</a>
+    <a href="/#projects" class="tb-item"><span aria-hidden="true">◧</span>Projects</a>
+    <a href="/blog/" class="tb-item active" aria-current="page"><span aria-hidden="true">✎</span>Blog</a>
+    <a href="/#contact" class="tb-item"><span aria-hidden="true">✉</span>Contact</a>
+  </nav>
+
+  <div class="app">
+    <!-- Sidebar navigation (desktop) -->
+    <aside class="sidebar" aria-label="Sections">
+      <a class="brand" href="/" aria-label="PK Racha, home">
+        <span class="logo-sq" aria-hidden="true">PK</span>
+        <span>PKRacha</span>
+      </a>
+
+      <p class="side-label">Profile</p>
+      <nav class="side-nav" aria-label="Primary">
+        <a href="/"><span class="ic c-pink" aria-hidden="true">PK</span>Home</a>
+        <a href="/#experience"><span class="ic c-mint" aria-hidden="true">EX</span>Experience</a>
+        <a href="/#impact"><span class="ic c-sky" aria-hidden="true">IM</span>Impact</a>
+        <a href="/#projects"><span class="ic c-lav" aria-hidden="true">PR</span>Projects</a>
+        <a href="/blog/" class="active" aria-current="page"><span class="ic c-sky" aria-hidden="true">BL</span>Blog</a>
+        <a href="/#contact"><span class="ic c-peach" aria-hidden="true">CT</span>Contact</a>
+      </nav>
+
+      <div class="side-cta">
+        <p>Find me on LinkedIn and GitHub.</p>
+        <a class="btn-yellow" href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">Message on LinkedIn</a>
+      </div>
+      <div class="side-foot">
+        <a href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">LinkedIn</a>
+        <a href="https://github.com/PKRacha" rel="me noopener" target="_blank">GitHub</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: switch to dark mode"><span class="t-icon" aria-hidden="true">◐</span><span>Theme</span></button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main id="main" tabindex="-1">
+        <section class="page-top">
+          <a class="back-link" href="/">← Back to home</a>
+          <h1>Blog</h1>
+          <p class="page-lede">Notes and write-ups on projects, local AI tools, and data engineering.</p>
+        </section>
+
+        <section class="block" aria-labelledby="all-posts-heading">
+          <h2 id="all-posts-heading" class="sr-only">All posts</h2>
+          <div class="list-card">
+            <article class="post-item">
+              <time datetime="2026-12-08">2026-12-08</time>
+              <h3><a href="/blog/sort-photos-by-event-with-ollama/">Sorting Messy Photo Folders into Events with Python and Local Vision AI (Ollama)</a></h3>
+              <p>Combining deterministic EXIF metadata clustering with a small local vision model in Ollama to sort raw photo folders into clean event directories without cloud uploads.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>© 2026 Prashanth Kumar Rachamalla</span>
+        <span><a href="https://www.linkedin.com/in/prashanth-15914917/" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/PKRacha" rel="me noopener" target="_blank">GitHub</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    /* Light/dark toggle. Starts from the device setting until the visitor picks one. */
+    (function () {
+      var root = document.documentElement;
+      var toggles = document.querySelectorAll('[data-theme-toggle]');
+      var themeColor = document.getElementById('theme-color');
+      var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+      function current() {
+        return root.getAttribute('data-theme') || (systemDark.matches ? 'dark' : 'light');
+      }
+      function label() {
+        var now = current();
+        var next = now === 'dark' ? 'light' : 'dark';
+        toggles.forEach(function (btn) {
+          btn.setAttribute('aria-label', 'Theme: switch to ' + next + ' mode');
+          btn.setAttribute('title', 'Currently ' + now + ' mode');
+        });
+        if (themeColor) themeColor.setAttribute('content', now === 'dark' ? '#131215' : '#f6f5f1');
+      }
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('pk-theme', next); } catch (e) {}
+          label();
+        });
+      });
+      if (systemDark.addEventListener) systemDark.addEventListener('change', label);
+      label();
+    })();
+  </script>
+</body>
+</html>
